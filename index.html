@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <title>呼吸器・循環器 国試対策</title>
+    <link rel="stylesheet" href="./styles.css?v=3" />
+  </head>
+  <body>
+    <div id="app">
+
+      <!-- ===== ホーム画面 ===== -->
+      <div id="view-home" class="view active">
+        <header class="app-header">
+          <div class="header-inner">
+            <h1 class="app-title">呼吸器・循環器<br><span>国試対策</span></h1>
+            <div id="streak-badge" class="streak-badge">🔥 <span id="streak-count">0</span>日連続</div>
+          </div>
+        </header>
+
+        <main class="home-main">
+          <section class="progress-overview">
+            <h2 class="section-label">全体進捗</h2>
+            <div class="overall-stats">
+              <div class="stat-card">
+                <span class="stat-num" id="total-answered">0</span>
+                <span class="stat-lbl">解答済</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-num" id="total-correct">0</span>
+                <span class="stat-lbl">正解</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-num" id="total-accuracy">—</span>
+                <span class="stat-lbl">正答率</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="category-section">
+            <h2 class="section-label">カテゴリを選ぶ</h2>
+            <div class="category-cards">
+              <button class="cat-card respiratory" data-cat="respiratory" onclick="app.selectCategory('respiratory')">
+                <span class="cat-icon">🫁</span>
+                <div class="cat-info">
+                  <h3>呼吸器系</h3>
+                  <p>COPD・喘息・肺炎・呼吸機能検査・酸塩基平衡</p>
+                </div>
+                <div class="cat-progress">
+                  <div class="cat-progress-bar">
+                    <div id="resp-progress-fill" class="progress-fill resp"></div>
+                  </div>
+                  <span id="resp-progress-text" class="progress-text">0問完了</span>
+                </div>
+                <span class="arrow">›</span>
+              </button>
+
+              <button class="cat-card cardiovascular" data-cat="cardiovascular" onclick="app.selectCategory('cardiovascular')">
+                <span class="cat-icon">❤️</span>
+                <div class="cat-info">
+                  <h3>循環器系</h3>
+                  <p>心電図・虚血性心疾患・心不全・DVT・運動負荷</p>
+                </div>
+                <div class="cat-progress">
+                  <div class="cat-progress-bar">
+                    <div id="circ-progress-fill" class="progress-fill circ"></div>
+                  </div>
+                  <span id="circ-progress-text" class="progress-text">0問完了</span>
+                </div>
+                <span class="arrow">›</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="quick-actions">
+            <div class="section-header-row">
+              <h2 class="section-label">クイックスタート</h2>
+              <button class="filter-toggle-btn" onclick="app.openFilter()" id="filter-toggle">
+                <span id="filter-badge" class="filter-badge hidden">0</span>
+                絞り込み ⚙
+              </button>
+            </div>
+            <div id="active-filters-row" class="active-filters-row hidden"></div>
+            <div class="action-row">
+              <button class="action-btn primary" onclick="app.startQuiz('all')">
+                <span class="action-icon">⚡</span>
+                <span>全問ランダム</span>
+              </button>
+              <button class="action-btn secondary" onclick="app.startQuiz('weak')">
+                <span class="action-icon">🎯</span>
+                <span>苦手問題</span>
+              </button>
+            </div>
+            <div class="action-row">
+              <button class="action-btn outline" onclick="app.showView('view-stats')">
+                <span class="action-icon">📊</span>
+                <span>成績・分析</span>
+              </button>
+              <button class="action-btn outline" onclick="app.showView('view-flashcard')">
+                <span class="action-icon">🃏</span>
+                <span>フラッシュカード</span>
+              </button>
+            </div>
+          </section>
+        </main>
+
+        <nav class="bottom-nav">
+          <button class="nav-btn active" onclick="app.showView('view-home')">
+            <span class="nav-icon">🏠</span><span>ホーム</span>
+          </button>
+          <button class="nav-btn" onclick="app.startQuiz('all')">
+            <span class="nav-icon">✏️</span><span>演習</span>
+          </button>
+          <button class="nav-btn" onclick="app.showView('view-stats')">
+            <span class="nav-icon">📊</span><span>成績</span>
+          </button>
+          <button class="nav-btn" onclick="app.showView('view-flashcard')">
+            <span class="nav-icon">🃏</span><span>カード</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- ===== カテゴリ選択画面 ===== -->
+      <div id="view-category" class="view">
+        <header class="sub-header">
+          <button class="back-btn" onclick="app.showView('view-home')">‹ 戻る</button>
+          <h2 id="cat-header-title">カテゴリ</h2>
+          <button class="filter-toggle-btn small" onclick="app.openFilter()">⚙ 絞込</button>
+        </header>
+
+        <main class="cat-main">
+          <div id="cat-summary" class="cat-summary"></div>
+          <div id="subcategory-list" class="subcat-list"></div>
+          <div class="cat-footer-actions">
+            <button class="btn-full primary" id="start-cat-btn" onclick="app.startCategoryQuiz()">
+              このカテゴリを全問練習
+            </button>
+          </div>
+        </main>
+      </div>
+
+      <!-- ===== クイズ画面 ===== -->
+      <div id="view-quiz" class="view">
+        <header class="quiz-header">
+          <button class="back-btn" onclick="app.confirmQuit()">✕ 終了</button>
+          <div class="quiz-progress-wrap">
+            <div class="quiz-progress-bar">
+              <div id="quiz-progress-fill" class="quiz-progress-fill"></div>
+            </div>
+            <span id="quiz-progress-label" class="quiz-progress-label">1 / 10</span>
+          </div>
+        </header>
+
+        <main class="quiz-main">
+          <div class="quiz-meta">
+            <span id="q-category-badge" class="cat-badge resp">呼吸器系</span>
+            <span id="q-subcategory-badge" class="subcat-badge">COPD</span>
+            <span id="q-difficulty-badge" class="diff-badge">★★☆</span>
+          </div>
+
+          <div class="question-card">
+            <p id="question-text" class="question-text"></p>
+            <p id="question-source" class="question-source"></p>
+          </div>
+
+          <div id="choices-list" class="choices-list"></div>
+
+          <div id="answer-panel" class="answer-panel hidden">
+            <div id="answer-result" class="answer-result"></div>
+            <div class="explanation-card">
+              <h4>解説</h4>
+              <p id="explanation-text" class="explanation-text"></p>
+            </div>
+            <div class="confidence-row">
+              <span class="conf-label">理解度:</span>
+              <button class="conf-btn known" onclick="app.recordConfidence('known')">わかった ✓</button>
+              <button class="conf-btn unsure" onclick="app.recordConfidence('unsure')">曖昧 △</button>
+              <button class="conf-btn unknown" onclick="app.recordConfidence('unknown')">わからない ✗</button>
+            </div>
+            <button id="next-btn" class="btn-full primary next-btn" onclick="app.nextQuestion()">
+              次の問題 →
+            </button>
+          </div>
+        </main>
+      </div>
+
+      <!-- ===== 結果画面 ===== -->
+      <div id="view-result" class="view">
+        <header class="sub-header">
+          <div></div>
+          <h2>演習結果</h2>
+          <div></div>
+        </header>
+
+        <main class="result-main">
+          <div class="result-hero">
+            <div id="result-emoji" class="result-emoji">🎉</div>
+            <div class="result-score-wrap">
+              <span id="result-score" class="result-score">8 / 10</span>
+              <span id="result-accuracy" class="result-accuracy">正答率 80%</span>
+            </div>
+          </div>
+
+          <div class="result-breakdown">
+            <h3>分野別結果</h3>
+            <div id="result-breakdown-list" class="breakdown-list"></div>
+          </div>
+
+          <div id="result-weak-section" class="result-weak-section">
+            <h3>🎯 復習ポイント</h3>
+            <div id="result-weak-list" class="weak-list"></div>
+          </div>
+
+          <div class="result-actions">
+            <button class="btn-full primary" onclick="app.retryWeak()">苦手問題だけ再挑戦</button>
+            <button class="btn-full secondary" onclick="app.showView('view-home')">ホームへ戻る</button>
+          </div>
+        </main>
+      </div>
+
+      <!-- ===== 成績・分析画面 ===== -->
+      <div id="view-stats" class="view">
+        <header class="sub-header">
+          <button class="back-btn" onclick="app.showView('view-home')">‹ 戻る</button>
+          <h2>成績・分析</h2>
+          <button class="reset-btn" onclick="app.confirmReset()">リセット</button>
+        </header>
+
+        <main class="stats-main">
+          <section class="stats-section">
+            <h3>全体サマリー</h3>
+            <div id="stats-summary" class="stats-grid"></div>
+          </section>
+
+          <section class="stats-section">
+            <h3>🫁 呼吸器系 分野別正答率</h3>
+            <div id="stats-resp" class="stats-bars"></div>
+          </section>
+
+          <section class="stats-section">
+            <h3>❤️ 循環器系 分野別正答率</h3>
+            <div id="stats-circ" class="stats-bars"></div>
+          </section>
+
+          <section class="stats-section">
+            <h3>苦手問題リスト</h3>
+            <div id="stats-weak" class="weak-questions"></div>
+          </section>
+        </main>
+
+        <nav class="bottom-nav">
+          <button class="nav-btn" onclick="app.showView('view-home')">
+            <span class="nav-icon">🏠</span><span>ホーム</span>
+          </button>
+          <button class="nav-btn" onclick="app.startQuiz('all')">
+            <span class="nav-icon">✏️</span><span>演習</span>
+          </button>
+          <button class="nav-btn active" onclick="app.showView('view-stats')">
+            <span class="nav-icon">📊</span><span>成績</span>
+          </button>
+          <button class="nav-btn" onclick="app.showView('view-flashcard')">
+            <span class="nav-icon">🃏</span><span>カード</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- ===== フラッシュカード画面 ===== -->
+      <div id="view-flashcard" class="view">
+        <header class="sub-header">
+          <button class="back-btn" onclick="app.showView('view-home')">‹ 戻る</button>
+          <h2>フラッシュカード</h2>
+          <span id="fc-counter" class="fc-counter">1 / 20</span>
+        </header>
+
+        <main class="fc-main">
+          <div class="fc-filter-row">
+            <button class="fc-filter-btn active" data-cat="all" onclick="app.setFcCategory('all')">全て</button>
+            <button class="fc-filter-btn" data-cat="respiratory" onclick="app.setFcCategory('respiratory')">呼吸器</button>
+            <button class="fc-filter-btn" data-cat="cardiovascular" onclick="app.setFcCategory('cardiovascular')">循環器</button>
+          </div>
+
+          <div class="fc-card-wrap">
+            <div id="fc-card" class="fc-card" onclick="app.flipCard()">
+              <div class="fc-card-inner" id="fc-card-inner">
+                <div class="fc-front">
+                  <span class="fc-hint">タップして答えを確認</span>
+                  <p id="fc-question" class="fc-question"></p>
+                </div>
+                <div class="fc-back">
+                  <p id="fc-answer" class="fc-answer"></p>
+                  <p id="fc-explanation-short" class="fc-explanation-short"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-nav-row">
+            <button class="fc-nav-btn" onclick="app.fcPrev()">‹ 前へ</button>
+            <div class="fc-confidence-btns">
+              <button class="conf-btn unknown" onclick="app.fcConfidence('unknown')">✗</button>
+              <button class="conf-btn unsure" onclick="app.fcConfidence('unsure')">△</button>
+              <button class="conf-btn known" onclick="app.fcConfidence('known')">✓</button>
+            </div>
+            <button class="fc-nav-btn" onclick="app.fcNext()">次へ ›</button>
+          </div>
+        </main>
+
+        <nav class="bottom-nav">
+          <button class="nav-btn" onclick="app.showView('view-home')">
+            <span class="nav-icon">🏠</span><span>ホーム</span>
+          </button>
+          <button class="nav-btn" onclick="app.startQuiz('all')">
+            <span class="nav-icon">✏️</span><span>演習</span>
+          </button>
+          <button class="nav-btn" onclick="app.showView('view-stats')">
+            <span class="nav-icon">📊</span><span>成績</span>
+          </button>
+          <button class="nav-btn active" onclick="app.showView('view-flashcard')">
+            <span class="nav-icon">🃏</span><span>カード</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- フィルターシート -->
+      <div id="filter-overlay" class="filter-overlay hidden" onclick="app.closeFilter()">
+        <div class="filter-sheet" onclick="event.stopPropagation()">
+          <div class="filter-sheet-header">
+            <h3>絞り込み設定</h3>
+            <button class="filter-reset-btn" onclick="app.resetFilters()">リセット</button>
+          </div>
+
+          <section class="filter-section">
+            <h4 class="filter-section-title">📅 回（第○回）</h4>
+            <div id="round-chips" class="filter-chips"></div>
+          </section>
+
+          <section class="filter-section">
+            <h4 class="filter-section-title">🏷 タグ</h4>
+            <div id="tag-chips" class="filter-chips"></div>
+          </section>
+
+          <div class="filter-apply-row">
+            <span id="filter-count-label" class="filter-count-label">全50問</span>
+            <button class="filter-apply-btn" onclick="app.applyFilter()">この条件で演習開始</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- モーダル -->
+      <div id="modal-overlay" class="modal-overlay hidden" onclick="app.closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+          <p id="modal-message" class="modal-message"></p>
+          <div class="modal-actions">
+            <button id="modal-cancel" class="btn-modal cancel" onclick="app.closeModal()">キャンセル</button>
+            <button id="modal-confirm" class="btn-modal confirm" onclick="app.modalConfirm()">確認</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- #app -->
+
+    <script src="./questions.js?v=2"></script>
+    <script src="./app.js?v=2"></script>
+  </body>
+</html>
